@@ -1,0 +1,106 @@
+EnderCut 2.5 – Video-Editor im Browser
+======================================
+
+1. STARTEN
+----------
+  Windows   Doppelklick auf  Start-Windows.bat
+            (nutzt Python, falls installiert, sonst PowerShell – beides ist in Ordnung)
+  Mac       Rechtsklick auf  Start-Mac.command  > Öffnen   (nur beim ersten Mal nötig)
+  Linux     ./Start-Linux.sh
+
+  Es öffnet sich ein Fenster (der lokale Server) und der Browser mit
+  http://localhost:8765/index.html  – das Fenster offen lassen, solange du schneidest.
+  Empfohlen: Chrome oder Edge (aktuelle Version).
+
+  Ohne Startskript (Doppelklick auf index.html) läuft der Editor auch, aber ohne
+  KI-Funktionen und oft ohne Rauschunterdrückung: Browser laden Worker, Worklets und
+  WebAssembly nicht von file://.
+
+2. WARUM EIN LOKALER SERVER?
+----------------------------
+  - Web Worker, AudioWorklet und WebAssembly brauchen eine http://-Adresse.
+  - Der Server setzt die Header „Cross-Origin-Opener-Policy: same-origin“ und
+    „Cross-Origin-Embedder-Policy: credentialless“. Damit ist die Seite „cross-origin
+    isolated“ und die Spracherkennung darf mehrere CPU-Kerne nutzen (deutlich schneller).
+  - Er hört nur auf localhost. Niemand im Netzwerk kann zugreifen, nichts geht ins Internet.
+  - Immer derselbe Port (8765): Der Browser speichert Projekte pro Adresse. Bei einem
+    anderen Port (falls 8765 belegt ist) siehst du deine Projekte dort nicht.
+
+3. ORDNER
+---------
+  index.html            Die App (enthält den kompletten Code aus app.js)
+  app.js                Quelltext zum Lesen und Bearbeiten
+  denoise-worklet.js    Rauschunterdrückung (AudioWorklet, eigener Code)
+  serve.py              Lokaler Server (Python 3), von den Startskripten genutzt
+  start-windows.ps1     Gleicher Server in PowerShell (Windows ohne Python)
+  Start-*.bat/.command/.sh   Startskripte
+  ml/asr/   (≈ 58 MB)   Spracherkennung: Whisper tiny + Transformers.js + ONNX Runtime
+  ml/seg/   (≈ 6 MB)    Personen-Erkennung: MediaPipe Selfie Segmentation
+  ml/LIZENZEN.txt       Lizenzen dieser Komponenten
+
+  Die beiden ml-Module sind unabhängig und werden erst geladen, wenn du die Funktion
+  benutzt. Brauchst du eine nicht, kannst du den Ordner löschen – die App blendet die
+  Funktion dann aus und zeigt einen Hinweis.
+
+4. KI-FUNKTIONEN
+----------------
+  Untertitel (Bereich „Auto“)
+    - Stille wird vorher erkannt und übersprungen, gesprochen wird in Blöcken bis 25 s erkannt.
+    - Optional: Sprechpausen als blaue Marker, Füllwörter („ähm“) als orange Marker.
+    - Whisper tiny ist klein und schnell, aber nicht fehlerfrei. Texte im Bereich „Text“ prüfen.
+    - Erster Start lädt das Modell (≈ 45 MB) aus dem Ordner ml/asr in den Arbeitsspeicher.
+    - Sehr große Dateien (über 1,6 GB) gehen nicht, weil der Browser den Ton komplett dekodiert.
+  KI-Assistent (oberster Punkt „KI“ in der Leiste links)
+    - Wünsche einfach eintippen, z. B. „Mach ein 60-Sekunden-TikTok mit den besten Momenten“.
+    - In der Claude-App (Online-Version oder dort installiert) versteht Claude frei formulierte
+      Wünsche und bedient EnderCut selbst: schneiden, Highlights, Pausen, Texte, Format, Looks,
+      Übergänge, Untertitel. Das nutzt dein Claude-Kontingent; beim ersten Mal wirst du gefragt.
+    - In der ZIP-Version im normalen Browser gibt es keine Verbindung zu Claude. Dort versteht ein
+      einfacher Befehls-Modus die häufigsten Wünsche (Highlights, Pausen, Format, Titel, Looks,
+      Tempo, Übergänge, rückgängig).
+  KI-Schnitt (Bereich „Auto“ > „✨ KI-Schnitt“, oder Mehr > KI-Schnitt)
+    - Highlights finden: macht aus einer langen Aufnahme ein kurzes Video (30 s bis 10 min).
+      Bewertet wird der Ton: Stellen, die lauter sind als sonst, und plötzliche Ausschläge
+      (Reaktionen, Explosionen, Treffer). Optional am Musik-Takt, mit Übergängen, hochkant.
+    - Pausen raus: schneidet Stellen ohne Sprechen heraus, passt sich ans Grundrauschen an.
+    - Läuft auch ohne den Ordner ml und in der Online-Version. Rückgängig mit Strg+Z.
+    - Sehr große Dateien (über 500 MB) werden einmal mit 4-facher Geschwindigkeit angehört,
+      eine Stunde Aufnahme dauert also etwa 15 Minuten.
+  Hintergrund entfernen (Effekte > Hintergrund, oder im Overlay)
+    - „Kante weich“ macht den Rand weicher, „Ruhig halten“ glättet Flackern über die Zeit.
+    - Bei der Wiedergabe wird höchstens 8/15/30-mal pro Sekunde erkannt (Einstellungen >
+      Allgemein). Der Export nutzt jedes Bild.
+
+5. TIMELINE UND EXPORT – KURZ
+-----------------------------
+  - Neue Dateien landen zuerst unter „Medien“. Von dort ziehst du sie nach unten:
+    auf die Video-Spur (zwischen zwei Clips), auf eine Overlay-Spur oder (Audio) auf A1–A4.
+    Wer es wie früher mag: Einstellungen > Allgemein > „Neue Medien direkt in die Timeline“.
+  - Stift-Symbol an einem Medium: Name und Beschreibung („Was passiert darin?“). Die KI liest das.
+  - In einem freien Bereich der Timeline ziehen markiert einen Abschnitt. Rechtsklick darauf:
+    löschen, nur diesen behalten, exportieren, teilen oder mit der KI bearbeiten. Esc hebt auf.
+  - Mausrad: seitlich scrollen. Strg + Mausrad: zoomen. Mittlere Maustaste oder Leertaste
+    gedrückt halten und ziehen: Timeline verschieben.
+  - Die Leiste unter der Timeline zeigt das ganze Projekt. Rahmen ziehen oder irgendwo
+    hinklicken, um dorthin zu springen.
+  - Ganz herausgezoomt passt das ganze Projekt genau in die Breite, kleiner wird es nicht.
+  - Exportieren > „Was exportieren?“: ganzes Video, nur einen Clip, In bis Out oder alle
+    Clips einzeln (jeder Clip wird als eigene Datei gespeichert). Rechtsklick auf einen
+    Clip > „Diesen Clip exportieren“ geht auch.
+
+6. WENN ETWAS NICHT GEHT
+------------------------
+  - „Port belegt“: Ein anderes Programm nutzt 8765. Es wird automatisch 8766 … genommen.
+  - Windows-Warnung „Computer wurde durch Windows geschützt“: „Weitere Informationen“ >
+    „Trotzdem ausführen“. Das Skript startet nur den lokalen Server.
+  - Mac „kann nicht geöffnet werden“: Rechtsklick > Öffnen.
+  - KI-Bereich zeigt nur einen Hinweis: Die App wurde ohne Startskript geöffnet oder der
+    Ordner ml/asr bzw. ml/seg fehlt.
+  - Untertitel langsam: Chrome/Edge verwenden (dort klappt die Cross-Origin-Isolation).
+
+7. DATEN UND SICHERUNG
+----------------------
+  - Projekte liegen im Browser-Speicher dieses PCs (oder in einem Ordner, siehe Einstellungen >
+    Speicher in der installierten Claude-App).
+  - „Mehr > Verlauf und Versionen“: automatische Sicherungen jedes Projekts.
+  - Export läuft in Echtzeit: Ein 5-Minuten-Video braucht etwa 5 Minuten.

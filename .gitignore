@@ -1,0 +1,17 @@
+# Build-Ergebnisse
+dist/
+windows/app/
+windows/*.syso
+windows/EnderCut.exe
+windows/EnderCut-Setup.exe
+windows/LIZENZEN.txt
+*.exe
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
